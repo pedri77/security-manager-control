@@ -38,9 +38,9 @@ from .gap import Analisis, analyse
 from .report_html import CSS, _e, _envolver, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
 
 EXTRA_CSS = """
-.sem{display:inline-block;border-radius:10px;padding:1px 10px;font-weight:600;color:#fff;font-size:12px}
-.sem.verde{background:var(--ok)}.sem.ambar{background:var(--mid);color:#1d2433}.sem.rojo{background:var(--bad)}
-.volver{margin:0 0 12px}.num{text-align:right}
+.sem{display:inline-block;border-radius:var(--r-full);padding:1px var(--s-4);font-weight:600;color:var(--on-color);font-size:var(--fs-xs)}
+.sem.verde{background:var(--ok)}.sem.ambar{background:var(--mid);color:var(--ink)}.sem.rojo{background:var(--bad)}
+.volver{margin:0 0 var(--s-4)}.num{text-align:right}
 td .bar{min-width:70px;height:8px}
 """
 

@@ -26,30 +26,33 @@ from .gap import ETIQUETA_MITRE, NOTA_VERIFICAR, Analisis, analyse, _load, estad
 from .plan import Accion
 
 CSS = """
-:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--bg:#f5f7fa;--ok:#2e7d32;--mid:#f9a825;--bad:#c62828}
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--ctl:#7d8799;--bg:#f5f7fa;--surface:#fff;--track:#e8ebf0;--link:#0b57d0;
+--ok:#2e7d32;--mid:#f9a825;--mid-soft:#fff8e1;--bad:#c62828;--bad-soft:#fdecea;--p2:#c2410c;--on-color:#fff;
+--s-1:4px;--s-2:6px;--s-3:8px;--s-4:12px;--s-5:16px;--s-6:24px;--s-7:32px;
+--r-s:4px;--r-full:999px;--fs-xs:12px;--fs-s:13.5px;--fs-m:15px;--fs-l:16px;--fs-xl:20px;--fs-2xl:26px}
 *{box-sizing:border-box}
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0}
-.smc{max-width:1000px;margin:0 auto;padding:24px;background:#fff}
-.smc h1{font-size:26px;margin:0 0 4px}.smc h2{font-size:20px;margin:32px 0 8px;border-bottom:2px solid var(--line);padding-bottom:4px}
-.smc h3{font-size:16px;margin:20px 0 6px}
-.smc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px}
-.smc th,.smc td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+body{font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+.smc{max-width:1000px;margin:0 auto;padding:var(--s-6);background:var(--surface)}
+.smc h1{font-size:var(--fs-2xl);margin:0 0 var(--s-1)}.smc h2{font-size:var(--fs-xl);margin:var(--s-7) 0 var(--s-3);border-bottom:2px solid var(--line);padding-bottom:var(--s-1)}
+.smc h3{font-size:var(--fs-l);margin:var(--s-6) 0 var(--s-2)}
+.smc table{border-collapse:collapse;width:100%;margin:var(--s-3) 0;font-size:var(--fs-s)}
+.smc th,.smc td{border:1px solid var(--line);padding:var(--s-2) var(--s-3);text-align:left;vertical-align:top}
 .smc th{background:var(--bg)}
-.tabla{overflow-x:auto;margin:8px 0}.tabla table{margin:0}
-.tabla:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
-.meta{color:var(--mut);margin:0 0 12px}
-.bar{background:#e8ebf0;border-radius:4px;height:14px;min-width:120px;overflow:hidden}
+.tabla{overflow-x:auto;margin:var(--s-3) 0}.tabla table{margin:0}
+.tabla:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.meta{color:var(--mut);margin:0 0 var(--s-4)}
+.bar{background:var(--track);border-radius:var(--r-s);height:14px;min-width:120px;overflow:hidden}
 .bar>span{display:block;height:100%}
 .ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
-.aviso{border-left:4px solid var(--mid);background:#fff8e1;padding:8px 12px;margin:10px 0}
-.alerta{border-left:4px solid var(--bad);background:#fdecea;padding:8px 12px;margin:10px 0}
-.nota{border-left:4px solid var(--line);background:var(--bg);padding:8px 12px;margin:10px 0;color:var(--mut)}
-.tag{display:inline-block;border-radius:3px;padding:0 6px;font-weight:600;color:#fff;font-size:12px}
-.P1{background:var(--bad)}.P2{background:#c2410c}.P3{background:var(--mut)}
+.aviso{border-left:4px solid var(--mid);background:var(--mid-soft);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.alerta{border-left:4px solid var(--bad);background:var(--bad-soft);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.nota{border-left:4px solid var(--line);background:var(--bg);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0;color:var(--mut)}
+.tag{display:inline-block;border-radius:var(--r-s);padding:0 var(--s-2);font-weight:600;color:var(--on-color);font-size:var(--fs-xs)}
+.P1{background:var(--bad)}.P2{background:var(--p2)}.P3{background:var(--mut)}
 .venc{color:var(--bad);font-weight:600}
-ul.cols{columns:2;column-gap:24px;padding-left:18px;margin:6px 0}
+ul.cols{columns:2;column-gap:var(--s-6);padding-left:var(--s-5);margin:var(--s-2) 0}
 .smc li{break-inside:avoid}
-@media print{body{background:#fff;font-size:11pt}.smc{max-width:none;padding:0}
+@media print{body{background:var(--surface);font-size:11pt}.smc{max-width:none;padding:0}
 .smc h2{break-after:avoid}.smc table,.smc tr{break-inside:avoid}.tabla{overflow:visible}
 .bar,.tag,.bar>span{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
