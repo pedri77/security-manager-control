@@ -1,0 +1,180 @@
+{
+ "axe": {
+  "panelindexhtml-375-light": [],
+  "panelejemploayuntamientohtml-375-light": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelmitrehtml-375-light": [],
+  "informehtml-375-light": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelindexhtml-768-light": [],
+  "panelejemploayuntamientohtml-768-light": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelmitrehtml-768-light": [],
+  "informehtml-768-light": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelindexhtml-1280-light": [],
+  "panelejemploayuntamientohtml-1280-light": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelmitrehtml-1280-light": [],
+  "informehtml-1280-light": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelindexhtml-1280-dark": [],
+  "panelejemploayuntamientohtml-1280-dark": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ],
+  "panelmitrehtml-1280-dark": [],
+  "informehtml-1280-dark": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 112,
+    "ej": [
+     "table:nth-child(14) > tbody > tr:nth-child(3) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(4) > td:nth-child(1) > .P2.tag",
+     "table:nth-child(14) > tbody > tr:nth-child(5) > td:nth-child(1) > .P2.tag"
+    ]
+   }
+  ]
+ },
+ "overflow": {
+  "panelindexhtml-375-light": {
+   "sw": 1410,
+   "cw": 375
+  },
+  "panelejemploayuntamientohtml-375-light": {
+   "sw": 574,
+   "cw": 375
+  },
+  "panelmitrehtml-375-light": {
+   "sw": 375,
+   "cw": 375
+  },
+  "informehtml-375-light": {
+   "sw": 624,
+   "cw": 375
+  },
+  "panelindexhtml-768-light": {
+   "sw": 1410,
+   "cw": 768
+  },
+  "panelejemploayuntamientohtml-768-light": {
+   "sw": 768,
+   "cw": 768
+  },
+  "panelmitrehtml-768-light": {
+   "sw": 768,
+   "cw": 768
+  },
+  "informehtml-768-light": {
+   "sw": 768,
+   "cw": 768
+  },
+  "panelindexhtml-1280-light": {
+   "sw": 1550,
+   "cw": 1280
+  },
+  "panelejemploayuntamientohtml-1280-light": {
+   "sw": 1280,
+   "cw": 1280
+  },
+  "panelmitrehtml-1280-light": {
+   "sw": 1280,
+   "cw": 1280
+  },
+  "informehtml-1280-light": {
+   "sw": 1280,
+   "cw": 1280
+  },
+  "panelindexhtml-1280-dark": {
+   "sw": 1550,
+   "cw": 1280
+  },
+  "panelejemploayuntamientohtml-1280-dark": {
+   "sw": 1280,
+   "cw": 1280
+  },
+  "panelmitrehtml-1280-dark": {
+   "sw": 1280,
+   "cw": 1280
+  },
+  "informehtml-1280-dark": {
+   "sw": 1280,
+   "cw": 1280
+  }
+ },
+ "targets": {
+  "panelindexhtml-375-light": 0,
+  "panelejemploayuntamientohtml-375-light": 3,
+  "panelmitrehtml-375-light": 0,
+  "informehtml-375-light": 3
+ }
+}
