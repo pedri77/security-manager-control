@@ -216,7 +216,7 @@ def test_informe_con_las_cuatro_secciones(capsys, tmp_path):
     # el purple cuenta en la madurez MITRE del informe
     assert "<script" not in html.lower()
     hrefs = re.findall(r'href="([^"]*)"', html)
-    assert hrefs and all(h.startswith("https://") for h in hrefs)
+    assert hrefs and all(h.startswith("https://") or re.fullmatch(r"#sec-\d+", h) for h in hrefs)
 
 
 def test_informe_pmo_usa_la_evaluacion_y_el_registro(capsys, tmp_path):

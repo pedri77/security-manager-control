@@ -52,6 +52,8 @@ body{font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,san
 .P1{background:var(--bad)}.P2{background:var(--p2)}.P3{background:var(--mut)}
 .venc{color:var(--bad);font-weight:600}
 .nw{white-space:nowrap}
+.indice{border:1px solid var(--line);border-radius:var(--r-s);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.indice ul{columns:2;column-gap:var(--s-6);margin:0;padding-left:var(--s-5)}
 ul.cols{columns:2;column-gap:var(--s-6);padding-left:var(--s-5);margin:var(--s-2) 0}
 .smc li{break-inside:avoid}
 @media print{body{background:var(--surface);font-size:11pt}.smc{max-width:none;padding:0}
@@ -647,12 +649,34 @@ def _cabecera(an: Analisis) -> str:
             f" · Fecha de evaluación: {_e(c.get('fecha', '—'))} · Informe a {_e(an.hoy.isoformat())}</p>")
 
 
+_H2 = re.compile(r"<h2>(.*?)</h2>", re.S)
+
+
+def _indice(cuerpo: str) -> tuple[str, str]:
+    """Índice con enlaces a las secciones de primer nivel. Devuelve (índice, cuerpo con anclas).
+
+    El informe completo ocupa más de diez páginas; sin índice hay que recorrerlo entero para llegar al plan
+    de acción. Las anclas son `sec-N`: no dependen del texto, que cambia con cada evaluación.
+    """
+    titulos: list[str] = []
+
+    def ancla(m: re.Match) -> str:
+        titulos.append(re.sub(r"<[^>]+>", "", m.group(1)))
+        return f'<h2 id="sec-{len(titulos)}">{m.group(1)}</h2>'
+    cuerpo = _H2.sub(ancla, cuerpo)
+    if len(titulos) < 3:
+        return "", cuerpo
+    items = "".join(f'<li><a href="#sec-{i}">{t}</a></li>' for i, t in enumerate(titulos, 1))
+    return f'<nav class="indice" aria-label="Índice del informe"><ul>{items}</ul></nav>\n', cuerpo
+
+
 def render_html(an: Analisis, registry=None, mitre: dict | None = None, extras: dict | None = None) -> str:
     nombre = _e(an.cliente.get("nombre", "cliente"))
+    indice, cuerpo = _indice(render_body(an, 2, registry, mitre, extras))
     return ('<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>Informe de brechas · {nombre}</title>\n<style>{CSS}</style>\n</head>\n"
-            f'<body>\n<main class="smc">\n{_cabecera(an)}\n{render_body(an, 2, registry, mitre, extras)}\n</main>\n</body>\n</html>\n')
+            f'<body>\n<main class="smc">\n{_cabecera(an)}\n{indice}{cuerpo}\n</main>\n</body>\n</html>\n')
 
 
 def run_html(path: Path, hoy: date | None = None, registry=None, pentest=None, purple=None, ai=None, pmo=None,

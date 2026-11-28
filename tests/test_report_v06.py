@@ -114,7 +114,7 @@ def test_any_any_destacado_aunque_este_revisada(tmp_path):
 def test_enlaces_solo_https(tmp_path):
     p = _Etiquetas()
     p.feed(run_html(ENERGIA, HOY, REG))
-    assert all(h.startswith("https://") for h in p.hrefs)
+    assert all(h.startswith("https://") or re.fullmatch(r"#sec-\d+", h) for h in p.hrefs)
     assert not {"script", "link", "img", "iframe"} & set(p.tags)
 
 
