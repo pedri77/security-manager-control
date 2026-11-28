@@ -44,6 +44,7 @@ EXTRA_CSS = """
 td .bar{min-width:70px;height:8px}
 .smc.ancho{max-width:1600px;page:apaisada}
 @page apaisada{size:A4 landscape;margin:10mm}
+@media print{.sem{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
 TIPOS_ACOMPANANTE = ("pentest", "purple", "ai", "pmo")

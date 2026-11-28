@@ -41,8 +41,9 @@ body{font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,san
 .smc th{background:var(--bg)}
 .tabla{overflow-x:auto;margin:var(--s-3) 0}.tabla table{margin:0}
 .tabla:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.smc a{color:var(--link)}.smc a:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:var(--r-s)}
 .meta{color:var(--mut);margin:0 0 var(--s-4)}
-.bar{background:var(--track);border-radius:var(--r-s);height:14px;min-width:120px;overflow:hidden}
+.bar{background:var(--track);border-radius:var(--r-s);height:14px;min-width:120px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--ctl)}
 .bar>span{display:block;height:100%}
 .ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
 .aviso{border-left:4px solid var(--mid);background:var(--mid-soft);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
@@ -53,6 +54,7 @@ body{font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,san
 .venc{color:var(--bad);font-weight:600}
 .nw{white-space:nowrap}
 .indice{border:1px solid var(--line);border-radius:var(--r-s);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.indice a{display:inline-block;min-height:24px;padding:var(--s-1) 0}
 .indice ul{columns:2;column-gap:var(--s-6);margin:0;padding-left:var(--s-5)}
 ul.cols{columns:2;column-gap:var(--s-6);padding-left:var(--s-5);margin:var(--s-2) 0}
 .smc li{break-inside:avoid}
