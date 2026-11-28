@@ -83,3 +83,33 @@ def test_indice_no_aparece_con_pocas_secciones_y_no_inventa_html():
     assert indice == "" and 'id="sec-2"' in cuerpo
     indice, _ = _indice("<h2>A &amp; B</h2><h2>C <code>d</code></h2><h2>E</h2>")
     assert "A &amp; B" in indice and "<code>" not in indice
+
+
+def test_indice_no_reintroduce_html_escapado():
+    """SMC-013 T1: un título con marcado escapado sigue escapado en el índice."""
+    malo = "&lt;img src=x onerror=alert(1)&gt; &quot;x&quot;"
+    indice, cuerpo = _indice(f"<h2>{malo}</h2><h2>B</h2><h2>C</h2>")
+    assert malo in indice and "<img" not in indice and "<img" not in cuerpo
+    assert re.findall(r'href="([^"]*)"', indice) == ["#sec-1", "#sec-2", "#sec-3"]
+
+
+def test_anclas_solo_salen_del_contador():
+    """SMC-013 T2: ningún texto del título llega al href ni al id; solo el número de orden."""
+    indice, cuerpo = _indice('<h2>javascript:alert(1)</h2><h2>" onclick="x</h2><h2>#sec-99</h2>')
+    assert re.findall(r'href="([^"]*)"', indice) == ["#sec-1", "#sec-2", "#sec-3"]
+    assert re.findall(r'<h2 id="([^"]*)">', cuerpo) == ["sec-1", "sec-2", "sec-3"]
+
+
+def test_nombre_de_la_tabla_va_escapado():
+    """SMC-013 T3: las cabeceras pasan por escape antes de llegar al atributo aria-label."""
+    from smc.report_html import _envolver
+    html = _envolver("<table></table>", ['<b>"x" onfocus="y'])
+    assert "<b>" not in html and 'onfocus="y' not in html and "&quot;" in html
+    assert html.count('aria-label="') == 1 and html.endswith("<table></table></div>")
+
+
+def test_patrones_no_se_disparan_con_entradas_grandes():
+    """SMC-013 T5: índice y celdas con entradas largas terminan y dan el resultado esperado."""
+    indice, cuerpo = _indice("".join(f"<h2>S{i}</h2>" for i in range(3000)))
+    assert indice.count("<li>") == 3000 and 'id="sec-3000"' in cuerpo
+    assert _td("1" * 200000 + " x") .startswith("<td>") and _td("9" * 200000).startswith('<td class="nw">')
