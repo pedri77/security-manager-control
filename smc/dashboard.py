@@ -35,13 +35,16 @@ from pathlib import Path
 import yaml
 
 from .gap import Analisis, analyse
-from .report_html import CSS, _e, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
+from .report_html import CSS, _e, _envolver, _td, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
 
 EXTRA_CSS = """
-.sem{display:inline-block;border-radius:10px;padding:1px 10px;font-weight:600;color:#fff;font-size:12px}
-.sem.verde{background:var(--ok)}.sem.ambar{background:var(--mid);color:#1d2433}.sem.rojo{background:var(--bad)}
-.volver{margin:0 0 12px}.num{text-align:right}
+.sem{display:inline-block;border-radius:var(--r-full);padding:1px var(--s-4);font-weight:600;color:var(--on-color);font-size:var(--fs-xs)}
+.sem.verde{background:var(--ok)}.sem.ambar{background:var(--mid);color:var(--ink)}.sem.rojo{background:var(--bad)}
+.volver{margin:0 0 var(--s-4)}.num{text-align:right}
 td .bar{min-width:70px;height:8px}
+.smc.ancho{max-width:1600px;page:apaisada}
+@page apaisada{size:A4 landscape;margin:10mm}
+@media print{.sem{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
 TIPOS_ACOMPANANTE = ("pentest", "purple", "ai", "pmo")
@@ -198,11 +201,12 @@ def recopilar(directorio: Path, hoy: date | None = None) -> Resultado:
     return res
 
 
-def _doc(titulo: str, cuerpo: str) -> str:
+def _doc(titulo: str, cuerpo: str, ancho: bool = False) -> str:
+    """`ancho`: página de tabla ancha (el panel); usa más ancho en pantalla y A4 apaisado al imprimir."""
     return ('<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>{_e(titulo)}</title>\n<style>{CSS}{EXTRA_CSS}</style>\n</head>\n"
-            f'<body>\n<main class="smc">\n{cuerpo}\n</main>\n</body>\n</html>\n')
+            f'<body>\n<main class="smc{" ancho" if ancho else ""}">\n{cuerpo}\n</main>\n</body>\n</html>\n')
 
 
 def render_index(res: Resultado, hoy: date) -> str:
@@ -225,7 +229,7 @@ def render_index(res: Resultado, hoy: date) -> str:
                    f'<span class="venc">{_e(f.evid_caducadas)}</span>' if f.evid_caducadas else "0", _e(f.p1), f'<span class="venc">{_e(f.vencidas)}</span>' if f.vencidas else "0",
                    _e(c.get("fecha", "—")),
                    f'<span class="sem {f.semaforo}">{SEMAFORO_TXT[f.semaforo]}</span>']
-        filas.append("<tr>" + "".join(f"<td>{x}</td>" for x in celdas) + "</tr>")
+        filas.append("<tr>" + "".join(_td(x) for x in celdas) + "</tr>")
     out = ["<h1>Security Manager Control · Panel de clientes</h1>",
            f'<p class="meta">{len(res.filas)} evaluación(es) · Datos a {_e(hoy.isoformat())}</p>']
     if res.avisos:
@@ -238,13 +242,13 @@ def render_index(res: Resultado, hoy: date) -> str:
                    + ", ".join(f"<code>{_e(n)}</code>" for n in res.registros_sin_cliente) + ".</p>")
     out.append('<p><a href="mitre.html">Madurez MITRE ATT&amp;CK (común a todos los clientes)</a></p>')
     if res.filas:
-        out.append(f"<table><thead><tr>{h}</tr></thead><tbody>\n" + "\n".join(filas) + "\n</tbody></table>")
+        out.append(_envolver(f"<table><thead><tr>{h}</tr></thead><tbody>\n" + "\n".join(filas) + "\n</tbody></table>", cab))
     else:
         out.append("<p>Ninguna evaluación válida en el directorio.</p>")
     out.append('<p class="nota"><strong>Semáforo.</strong> Rojo: cumplimiento medio de los marcos &lt; 50 % o alguna brecha P1 '
                "evaluada sin acción abierta. Ámbar: cumplimiento medio &lt; 80 %, alguna brecha P1 evaluada (con acción) o "
                "alguna acción vencida. Verde: el resto. Los controles sin evaluar puntúan como no cumplidos.</p>")
-    return _doc("SMC · Panel de clientes", "\n".join(out))
+    return _doc("SMC · Panel de clientes", "\n".join(out), ancho=True)
 
 
 def render_mitre_pagina(hoy: date, mitre: dict | None = None) -> str:

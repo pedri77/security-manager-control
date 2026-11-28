@@ -155,7 +155,7 @@ def test_javascript_url_no_sale_como_href(monkeypatch):
     assert "https://pedri77.github.io/edr-visual-app/" in p.hrefs
     assert "malo" in doc   # el texto se conserva, sin enlace
     assert "javascript:" not in render_markdown(an)
-    assert all(h.startswith("https://") or h.endswith(".html") or h == "" for h in p.hrefs)
+    assert all(h.startswith("https://") or h.endswith(".html") or h == "" or re.fullmatch(r"#sec-\d+", h) for h in p.hrefs)
 
 
 def test_dashboard_madurez_verticales(tmp_path):

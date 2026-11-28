@@ -16,6 +16,7 @@ Todo texto procedente de la evaluación o de los catálogos pasa por `html.escap
 from __future__ import annotations
 
 import math
+import re
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -26,29 +27,39 @@ from .gap import ETIQUETA_MITRE, NOTA_VERIFICAR, Analisis, analyse, _load, estad
 from .plan import Accion
 
 CSS = """
-:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--bg:#f5f7fa;--ok:#2e7d32;--mid:#f9a825;--bad:#c62828}
+:root{--ink:#1d2433;--mut:#5b6577;--line:#d9dee7;--ctl:#7d8799;--bg:#f5f7fa;--surface:#fff;--track:#e8ebf0;--link:#0b57d0;
+--ok:#2e7d32;--mid:#f9a825;--mid-soft:#fff8e1;--bad:#c62828;--bad-soft:#fdecea;--p2:#c2410c;--on-color:#fff;
+--s-1:4px;--s-2:6px;--s-3:8px;--s-4:12px;--s-5:16px;--s-6:24px;--s-7:32px;
+--r-s:4px;--r-full:999px;--fs-xs:12px;--fs-s:13.5px;--fs-m:15px;--fs-l:16px;--fs-xl:20px;--fs-2xl:26px}
 *{box-sizing:border-box}
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0}
-.smc{max-width:1000px;margin:0 auto;padding:24px;background:#fff}
-.smc h1{font-size:26px;margin:0 0 4px}.smc h2{font-size:20px;margin:32px 0 8px;border-bottom:2px solid var(--line);padding-bottom:4px}
-.smc h3{font-size:16px;margin:20px 0 6px}
-.smc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px}
-.smc th,.smc td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+body{font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+.smc{max-width:1000px;margin:0 auto;padding:var(--s-6);background:var(--surface)}
+.smc h1{font-size:var(--fs-2xl);margin:0 0 var(--s-1)}.smc h2{font-size:var(--fs-xl);margin:var(--s-7) 0 var(--s-3);border-bottom:2px solid var(--line);padding-bottom:var(--s-1)}
+.smc h3{font-size:var(--fs-l);margin:var(--s-6) 0 var(--s-2)}
+.smc table{border-collapse:collapse;width:100%;margin:var(--s-3) 0;font-size:var(--fs-s)}
+.smc th,.smc td{border:1px solid var(--line);padding:var(--s-2) var(--s-3);text-align:left;vertical-align:top}
 .smc th{background:var(--bg)}
-.meta{color:var(--mut);margin:0 0 12px}
-.bar{background:#e8ebf0;border-radius:4px;height:14px;min-width:120px;overflow:hidden}
+.tabla{overflow-x:auto;margin:var(--s-3) 0}.tabla table{margin:0}
+.tabla:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.smc a{color:var(--link)}.smc a:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:var(--r-s)}
+.meta{color:var(--mut);margin:0 0 var(--s-4)}
+.bar{background:var(--track);border-radius:var(--r-s);height:14px;min-width:120px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--ctl)}
 .bar>span{display:block;height:100%}
 .ok{background:var(--ok)}.mid{background:var(--mid)}.bad{background:var(--bad)}
-.aviso{border-left:4px solid var(--mid);background:#fff8e1;padding:8px 12px;margin:10px 0}
-.alerta{border-left:4px solid var(--bad);background:#fdecea;padding:8px 12px;margin:10px 0}
-.nota{border-left:4px solid var(--line);background:var(--bg);padding:8px 12px;margin:10px 0;color:var(--mut)}
-.tag{display:inline-block;border-radius:3px;padding:0 6px;font-weight:600;color:#fff;font-size:12px}
-.P1{background:var(--bad)}.P2{background:#ef6c00}.P3{background:var(--mut)}
+.aviso{border-left:4px solid var(--mid);background:var(--mid-soft);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.alerta{border-left:4px solid var(--bad);background:var(--bad-soft);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.nota{border-left:4px solid var(--line);background:var(--bg);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0;color:var(--mut)}
+.tag{display:inline-block;border-radius:var(--r-s);padding:0 var(--s-2);font-weight:600;color:var(--on-color);font-size:var(--fs-xs)}
+.P1{background:var(--bad)}.P2{background:var(--p2)}.P3{background:var(--mut)}
 .venc{color:var(--bad);font-weight:600}
-ul.cols{columns:2;column-gap:24px;padding-left:18px;margin:6px 0}
+.nw{white-space:nowrap}
+.indice{border:1px solid var(--line);border-radius:var(--r-s);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0}
+.indice a{display:inline-block;min-height:24px;padding:var(--s-1) 0}
+.indice ul{columns:2;column-gap:var(--s-6);margin:0;padding-left:var(--s-5)}
+ul.cols{columns:2;column-gap:var(--s-6);padding-left:var(--s-5);margin:var(--s-2) 0}
 .smc li{break-inside:avoid}
-@media print{body{background:#fff;font-size:11pt}.smc{max-width:none;padding:0}
-.smc h2{break-after:avoid}.smc table,.smc tr{break-inside:avoid}
+@media print{body{background:var(--surface);font-size:11pt}.smc{max-width:none;padding:0}
+.smc h2{break-after:avoid}.smc table,.smc tr{break-inside:avoid}.tabla{overflow:visible}
 .bar,.tag,.bar>span{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
@@ -71,11 +82,35 @@ def _tag(n: str) -> str:
     return f'<span class="tag {n}">{n}</span>'
 
 
+_ATOMICA = re.compile(r"[\d.,]+( %| / \d+)?|\d{4}-\d{2}-\d{2}")
+
+
+def _td(c: str) -> str:
+    """Celda. Una cifra con su unidad o una fecha no se parten en dos líneas."""
+    return f'<td class="nw">{c}</td>' if _ATOMICA.fullmatch(c) else f"<td>{c}</td>"
+
+
+def _est(x) -> str:
+    """Estado legible: `no_implementado` -> «No implementado». El valor del YAML no cambia."""
+    t = "" if x is None else str(x)
+    return _e(t.replace("_", " ").capitalize()) if t else ""
+
+
 def _tabla(cab: list[str], filas: list[list[str]]) -> str:
     """Las celdas ya vienen escapadas/construidas por el llamador."""
     h = "".join(f"<th>{_e(c)}</th>" for c in cab)
-    b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in f) + "</tr>" for f in filas)
-    return f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
+    b = "".join("<tr>" + "".join(_td(c) for c in f) + "</tr>" for f in filas)
+    return _envolver(f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>", cab)
+
+
+def _envolver(tabla: str, cab: list[str]) -> str:
+    """Contenedor con scroll horizontal propio para que una tabla ancha no desborde la página.
+
+    Sin JS no se sabe si la tabla desborda, así que el contenedor recibe siempre el foco: es lo que permite
+    desplazarla con el teclado (WCAG 2.1.1). El nombre sale de las cabeceras.
+    """
+    nombre = "Tabla: " + ", ".join(c for c in cab if c)[:80]
+    return f'<div class="tabla" tabindex="0" role="region" aria-label="{_e(nombre)}">{tabla}</div>'
 
 
 def _m(c) -> str:
@@ -108,7 +143,7 @@ def _resumen(an: Analisis, h: int) -> str:
     out.append(f"<h{h + 1}>Top 10 brechas P1 (evaluadas)</h{h + 1}>")
     if p1:
         out.append(_tabla(["Control", "Título", "Estado", "Notas"],
-                          [[_e(b.control.id) + _m(b.control), _e(b.control.titulo), _e(b.estado), _e(b.notas)] for b in p1]))
+                          [[_e(b.control.id) + _m(b.control), _e(b.control.titulo), _est(b.estado), _e(b.notas)] for b in p1]))
     else:
         out.append("<p>Ninguna brecha P1 evaluada.</p>")
     out.append(f"<h{h + 1}>Acciones vencidas a {_e(an.hoy.isoformat())}</h{h + 1}>")
@@ -126,7 +161,7 @@ def _marco(an: Analisis, r, h: int) -> str:
     out.append(f"<h{h + 1}>Brechas evaluadas ({len(r.brechas)})</h{h + 1}>")
     if r.brechas:
         out.append(_tabla(["P", "Control", "Título", "Estado", "Refuerzos ENS", "Notas"],
-                          [[_tag(b.nivel), _e(b.control.id) + _m(b.control), _e(b.control.titulo), _e(b.estado),
+                          [[_tag(b.nivel), _e(b.control.id) + _m(b.control), _e(b.control.titulo), _est(b.estado),
                             _e(", ".join(b.refuerzos) or "—"), _e(b.notas)] for b in r.brechas]))
     else:
         out.append("<p>Sin brechas evaluadas.</p>")
@@ -167,7 +202,7 @@ def _plan(an: Analisis, h: int) -> str:
         venc = {a.id for a in an.vencidas}
 
         def fila(a: Accion):
-            est = _e(a.estado) + (' <span class="venc">VENCIDA</span>' if a.id in venc else "")
+            est = _est(a.estado) + (' <span class="venc">VENCIDA</span>' if a.id in venc else "")
             return [_e(a.id), _e(", ".join(a.controles)), _e(a.accion), _e(a.responsable),
                     _e(_fecha(a.fecha_objetivo)), est]
         plan = sorted(an.plan, key=lambda x: (x.fecha_objetivo or date.max, x.id))
@@ -616,12 +651,34 @@ def _cabecera(an: Analisis) -> str:
             f" · Fecha de evaluación: {_e(c.get('fecha', '—'))} · Informe a {_e(an.hoy.isoformat())}</p>")
 
 
+_H2 = re.compile(r"<h2>(.*?)</h2>", re.S)
+
+
+def _indice(cuerpo: str) -> tuple[str, str]:
+    """Índice con enlaces a las secciones de primer nivel. Devuelve (índice, cuerpo con anclas).
+
+    El informe completo ocupa más de diez páginas; sin índice hay que recorrerlo entero para llegar al plan
+    de acción. Las anclas son `sec-N`: no dependen del texto, que cambia con cada evaluación.
+    """
+    titulos: list[str] = []
+
+    def ancla(m: re.Match) -> str:
+        titulos.append(re.sub(r"<[^>]+>", "", m.group(1)))
+        return f'<h2 id="sec-{len(titulos)}">{m.group(1)}</h2>'
+    cuerpo = _H2.sub(ancla, cuerpo)
+    if len(titulos) < 3:
+        return "", cuerpo
+    items = "".join(f'<li><a href="#sec-{i}">{t}</a></li>' for i, t in enumerate(titulos, 1))
+    return f'<nav class="indice" aria-label="Índice del informe"><ul>{items}</ul></nav>\n', cuerpo
+
+
 def render_html(an: Analisis, registry=None, mitre: dict | None = None, extras: dict | None = None) -> str:
     nombre = _e(an.cliente.get("nombre", "cliente"))
+    indice, cuerpo = _indice(render_body(an, 2, registry, mitre, extras))
     return ('<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>Informe de brechas · {nombre}</title>\n<style>{CSS}</style>\n</head>\n"
-            f'<body>\n<main class="smc">\n{_cabecera(an)}\n{render_body(an, 2, registry, mitre, extras)}\n</main>\n</body>\n</html>\n')
+            f'<body>\n<main class="smc">\n{_cabecera(an)}\n{indice}{cuerpo}\n</main>\n</body>\n</html>\n')
 
 
 def run_html(path: Path, hoy: date | None = None, registry=None, pentest=None, purple=None, ai=None, pmo=None,
