@@ -35,7 +35,7 @@ from pathlib import Path
 import yaml
 
 from .gap import Analisis, analyse
-from .report_html import CSS, _e, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
+from .report_html import CSS, _e, _envolver, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
 
 EXTRA_CSS = """
 .sem{display:inline-block;border-radius:10px;padding:1px 10px;font-weight:600;color:#fff;font-size:12px}
@@ -238,7 +238,7 @@ def render_index(res: Resultado, hoy: date) -> str:
                    + ", ".join(f"<code>{_e(n)}</code>" for n in res.registros_sin_cliente) + ".</p>")
     out.append('<p><a href="mitre.html">Madurez MITRE ATT&amp;CK (común a todos los clientes)</a></p>')
     if res.filas:
-        out.append(f"<table><thead><tr>{h}</tr></thead><tbody>\n" + "\n".join(filas) + "\n</tbody></table>")
+        out.append(_envolver(f"<table><thead><tr>{h}</tr></thead><tbody>\n" + "\n".join(filas) + "\n</tbody></table>", cab))
     else:
         out.append("<p>Ninguna evaluación válida en el directorio.</p>")
     out.append('<p class="nota"><strong>Semáforo.</strong> Rojo: cumplimiento medio de los marcos &lt; 50 % o alguna brecha P1 '

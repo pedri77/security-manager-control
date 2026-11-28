@@ -35,6 +35,8 @@ body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif
 .smc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px}
 .smc th,.smc td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 .smc th{background:var(--bg)}
+.tabla{overflow-x:auto;margin:8px 0}.tabla table{margin:0}
+.tabla:focus-visible{outline:2px solid #0b57d0;outline-offset:2px}
 .meta{color:var(--mut);margin:0 0 12px}
 .bar{background:#e8ebf0;border-radius:4px;height:14px;min-width:120px;overflow:hidden}
 .bar>span{display:block;height:100%}
@@ -43,12 +45,12 @@ body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif
 .alerta{border-left:4px solid var(--bad);background:#fdecea;padding:8px 12px;margin:10px 0}
 .nota{border-left:4px solid var(--line);background:var(--bg);padding:8px 12px;margin:10px 0;color:var(--mut)}
 .tag{display:inline-block;border-radius:3px;padding:0 6px;font-weight:600;color:#fff;font-size:12px}
-.P1{background:var(--bad)}.P2{background:#ef6c00}.P3{background:var(--mut)}
+.P1{background:var(--bad)}.P2{background:#c2410c}.P3{background:var(--mut)}
 .venc{color:var(--bad);font-weight:600}
 ul.cols{columns:2;column-gap:24px;padding-left:18px;margin:6px 0}
 .smc li{break-inside:avoid}
 @media print{body{background:#fff;font-size:11pt}.smc{max-width:none;padding:0}
-.smc h2{break-after:avoid}.smc table,.smc tr{break-inside:avoid}
+.smc h2{break-after:avoid}.smc table,.smc tr{break-inside:avoid}.tabla{overflow:visible}
 .bar,.tag,.bar>span{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
@@ -75,7 +77,17 @@ def _tabla(cab: list[str], filas: list[list[str]]) -> str:
     """Las celdas ya vienen escapadas/construidas por el llamador."""
     h = "".join(f"<th>{_e(c)}</th>" for c in cab)
     b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in f) + "</tr>" for f in filas)
-    return f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>"
+    return _envolver(f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>", cab)
+
+
+def _envolver(tabla: str, cab: list[str]) -> str:
+    """Contenedor con scroll horizontal propio para que una tabla ancha no desborde la página.
+
+    Sin JS no se sabe si la tabla desborda, así que el contenedor recibe siempre el foco: es lo que permite
+    desplazarla con el teclado (WCAG 2.1.1). El nombre sale de las cabeceras.
+    """
+    nombre = "Tabla: " + ", ".join(c for c in cab if c)[:80]
+    return f'<div class="tabla" tabindex="0" role="region" aria-label="{_e(nombre)}">{tabla}</div>'
 
 
 def _m(c) -> str:
