@@ -16,6 +16,7 @@ Todo texto procedente de la evaluación o de los catálogos pasa por `html.escap
 from __future__ import annotations
 
 import math
+import re
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -50,6 +51,7 @@ body{font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Helvetica,Arial,san
 .tag{display:inline-block;border-radius:var(--r-s);padding:0 var(--s-2);font-weight:600;color:var(--on-color);font-size:var(--fs-xs)}
 .P1{background:var(--bad)}.P2{background:var(--p2)}.P3{background:var(--mut)}
 .venc{color:var(--bad);font-weight:600}
+.nw{white-space:nowrap}
 ul.cols{columns:2;column-gap:var(--s-6);padding-left:var(--s-5);margin:var(--s-2) 0}
 .smc li{break-inside:avoid}
 @media print{body{background:var(--surface);font-size:11pt}.smc{max-width:none;padding:0}
@@ -76,10 +78,24 @@ def _tag(n: str) -> str:
     return f'<span class="tag {n}">{n}</span>'
 
 
+_ATOMICA = re.compile(r"[\d.,]+( %| / \d+)?|\d{4}-\d{2}-\d{2}")
+
+
+def _td(c: str) -> str:
+    """Celda. Una cifra con su unidad o una fecha no se parten en dos líneas."""
+    return f'<td class="nw">{c}</td>' if _ATOMICA.fullmatch(c) else f"<td>{c}</td>"
+
+
+def _est(x) -> str:
+    """Estado legible: `no_implementado` -> «No implementado». El valor del YAML no cambia."""
+    t = "" if x is None else str(x)
+    return _e(t.replace("_", " ").capitalize()) if t else ""
+
+
 def _tabla(cab: list[str], filas: list[list[str]]) -> str:
     """Las celdas ya vienen escapadas/construidas por el llamador."""
     h = "".join(f"<th>{_e(c)}</th>" for c in cab)
-    b = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in f) + "</tr>" for f in filas)
+    b = "".join("<tr>" + "".join(_td(c) for c in f) + "</tr>" for f in filas)
     return _envolver(f"<table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table>", cab)
 
 
@@ -123,7 +139,7 @@ def _resumen(an: Analisis, h: int) -> str:
     out.append(f"<h{h + 1}>Top 10 brechas P1 (evaluadas)</h{h + 1}>")
     if p1:
         out.append(_tabla(["Control", "Título", "Estado", "Notas"],
-                          [[_e(b.control.id) + _m(b.control), _e(b.control.titulo), _e(b.estado), _e(b.notas)] for b in p1]))
+                          [[_e(b.control.id) + _m(b.control), _e(b.control.titulo), _est(b.estado), _e(b.notas)] for b in p1]))
     else:
         out.append("<p>Ninguna brecha P1 evaluada.</p>")
     out.append(f"<h{h + 1}>Acciones vencidas a {_e(an.hoy.isoformat())}</h{h + 1}>")
@@ -141,7 +157,7 @@ def _marco(an: Analisis, r, h: int) -> str:
     out.append(f"<h{h + 1}>Brechas evaluadas ({len(r.brechas)})</h{h + 1}>")
     if r.brechas:
         out.append(_tabla(["P", "Control", "Título", "Estado", "Refuerzos ENS", "Notas"],
-                          [[_tag(b.nivel), _e(b.control.id) + _m(b.control), _e(b.control.titulo), _e(b.estado),
+                          [[_tag(b.nivel), _e(b.control.id) + _m(b.control), _e(b.control.titulo), _est(b.estado),
                             _e(", ".join(b.refuerzos) or "—"), _e(b.notas)] for b in r.brechas]))
     else:
         out.append("<p>Sin brechas evaluadas.</p>")
@@ -182,7 +198,7 @@ def _plan(an: Analisis, h: int) -> str:
         venc = {a.id for a in an.vencidas}
 
         def fila(a: Accion):
-            est = _e(a.estado) + (' <span class="venc">VENCIDA</span>' if a.id in venc else "")
+            est = _est(a.estado) + (' <span class="venc">VENCIDA</span>' if a.id in venc else "")
             return [_e(a.id), _e(", ".join(a.controles)), _e(a.accion), _e(a.responsable),
                     _e(_fecha(a.fecha_objetivo)), est]
         plan = sorted(an.plan, key=lambda x: (x.fecha_objetivo or date.max, x.id))

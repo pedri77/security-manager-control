@@ -35,7 +35,7 @@ from pathlib import Path
 import yaml
 
 from .gap import Analisis, analyse
-from .report_html import CSS, _e, _envolver, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
+from .report_html import CSS, _e, _envolver, _td, calcular_extras, datos_mitre, es_registry, render_html, render_mitre
 
 EXTRA_CSS = """
 .sem{display:inline-block;border-radius:var(--r-full);padding:1px var(--s-4);font-weight:600;color:var(--on-color);font-size:var(--fs-xs)}
@@ -228,7 +228,7 @@ def render_index(res: Resultado, hoy: date) -> str:
                    f'<span class="venc">{_e(f.evid_caducadas)}</span>' if f.evid_caducadas else "0", _e(f.p1), f'<span class="venc">{_e(f.vencidas)}</span>' if f.vencidas else "0",
                    _e(c.get("fecha", "—")),
                    f'<span class="sem {f.semaforo}">{SEMAFORO_TXT[f.semaforo]}</span>']
-        filas.append("<tr>" + "".join(f"<td>{x}</td>" for x in celdas) + "</tr>")
+        filas.append("<tr>" + "".join(_td(x) for x in celdas) + "</tr>")
     out = ["<h1>Security Manager Control · Panel de clientes</h1>",
            f'<p class="meta">{len(res.filas)} evaluación(es) · Datos a {_e(hoy.isoformat())}</p>']
     if res.avisos:
